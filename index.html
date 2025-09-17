@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ocean Berg | Hazard Dashboard</title>
+    <link rel="icon" href="logo.jpeg" type="image/jpeg" />
+
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- LeafletJS Map Library CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+
+    <style>
+        /* --- COASTAL MORNING THEME --- */
+        :root {
+            --gradient-start: #F4F7FC;
+            --gradient-end: #FFFFFF;
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --text-primary: #0A2239;
+            --text-secondary: #5A6D7F;
+            --accent-blue: #007BFF;
+            --left-nav-bg: #0D2C4D;
+            --danger-red: #e74c3c;
+            --warning-yellow: #f1c40f;
+            --alert-orange: #e67e22;
+            --safe-green: #2ecc71;
+            --base-radius: 12px;
+            --base-shadow: 0 4px 15px rgba(10, 34, 57, 0.06);
+            --hover-shadow: 0 6px 20px rgba(10, 34, 57, 0.1);
+        }
+
+        /* --- LAYOUT STRUCTURE --- */
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--gradient-start);
+            color: var(--text-primary);
+            font-size: 15px;
+            display: flex;
+        }
+
+        /* --- LEFT NAVIGATION BAR --- */
+        #left-nav {
+            width: 90px;
+            background-color: var(--left-nav-bg);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+        .logo-container { margin-bottom: 40px; }
+        .logo-img { height: 55px; width: 55px; border-radius: 50%; object-fit: cover; filter: drop-shadow(0 4px 10px rgba(0, 90, 156, 0.3)); }
+        .nav-items { display: flex; flex-direction: column; gap: 15px; align-items: center; width: 100%; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 5px; text-decoration: none; color: #9CB3D9; padding: 10px; width: 100%; border-radius: var(--base-radius); transition: all 0.3s ease; }
+        .nav-item svg { width: 28px; height: 28px; fill: #9CB3D9; transition: all 0.3s ease; }
+        .nav-item span { font-size: 0.75rem; font-weight: 500; }
+        .nav-item:hover { color: #fff; background-color: rgba(255, 255, 255, 0.1); }
+        .nav-item:hover svg { fill: #fff; }
+        .nav-item.active { color: #fff; background-color: var(--accent-blue); }
+        .nav-item.active svg { fill: #fff; }
+
+        /* --- MAIN CONTENT & MAP AREA --- */
+        #content-wrapper { flex-grow: 1; display: flex; }
+        #main-content { flex-grow: 1; display: flex; flex-direction: column; }
+        #top-bar { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; }
+        #top-bar h1 { margin: 0; font-size: 1.8rem; color: var(--text-primary); }
+        .header-controls { display: flex; align-items: center; gap: 20px; }
+        #dashboard-container { flex-grow: 1; padding: 0 30px 30px 30px; display: flex; gap: 30px; }
+        #map-container { flex-grow: 1; }
+        #map { height: 100%; width: 100%; border-radius: var(--base-radius); box-shadow: var(--base-shadow); }
+        
+        /* --- RIGHT SIDEBAR --- */
+        #right-sidebar { width: 350px; overflow-y: auto; flex-shrink: 0; height: calc(100vh - 80px); }
+        .info-card { background-color: var(--gradient-end); padding: 20px; border-radius: var(--base-radius); box-shadow: var(--base-shadow); margin-bottom: 20px; }
+        .info-card h2 { margin: 0 0 20px 0; font-size: 1.2rem; }
+        .alert-summary { text-align: center; margin-bottom: 20px; }
+        .alert-count { font-size: 4rem; font-weight: 700; color: var(--text-primary); line-height: 1; }
+        .alert-summary p { margin: 5px 0 0; color: var(--text-secondary); font-weight: 500; }
+        .alert-list-item { display: flex; align-items: center; gap: 15px; padding: 12px 0; border-bottom: 1px solid var(--glass-border); }
+        .alert-list-item:last-child { border-bottom: none; }
+        .alert-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .alert-icon svg { width: 20px; height: 20px; fill: #fff; }
+        .alert-details h4 { margin: 0; font-size: 1rem; font-weight: 600; }
+        .alert-details p { margin: 2px 0 0; font-size: 0.85rem; color: var(--text-secondary); }
+        .contact-list-item { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+        .contact-list-item:last-child { margin-bottom: 0; }
+        .contact-details h4 { margin: 0; font-size: 1rem; font-weight: 500; }
+        .contact-details p { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--accent-blue); }
+        .color-red .alert-icon { background-color: var(--danger-red); }
+        .color-orange .alert-icon { background-color: var(--alert-orange); }
+        .color-yellow .alert-icon { background-color: var(--warning-yellow); }
+
+        /* MAP MARKER STYLES */
+        @keyframes pulse { 0% { filter: drop-shadow(0 0 4px var(--glow-color)); } 50% { filter: drop-shadow(0 0 14px var(--glow-color)); } 100% { filter: drop-shadow(0 0 4px var(--glow-color)); } }
+        @keyframes radar-sweep { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes radar-glow { from { filter: drop-shadow(0 3px 5px rgba(0,0,0,0.4)) drop-shadow(0 0 3px var(--safe-green)); } to { filter: drop-shadow(0 3px 5px rgba(0,0,0,0.4)) drop-shadow(0 0 12px var(--safe-green)); } }
+        .radar-marker, .warning-marker { transition: transform 0.2s ease-in-out; }
+        .radar-marker:hover, .warning-marker:hover { transform: scale(1.1); }
+        .radar-sweep-line { transform-origin: center; animation: radar-sweep 2.5s linear infinite; }
+        .radar-marker { animation: radar-glow 1.5s infinite alternate ease-in-out; }
+        .radar-marker svg { width: 34px; height: 34px; }
+        .warning-marker { filter: drop-shadow(0 3px 5px rgba(0,0,0,0.4)); animation: pulse 1.5s infinite ease-in-out; }
+        .warning-marker svg { width: 36px; height: 36px; }
+        .warning-marker.color-red { --glow-color: var(--danger-red); }
+        .warning-marker.color-yellow { --glow-color: var(--warning-yellow); }
+        .warning-marker.color-orange { --glow-color: var(--alert-orange); }
+        .leaflet-popup-content-wrapper { background: #fff; color: var(--text-primary); border-radius: var(--base-radius); box-shadow: var(--hover-shadow); border: 1px solid var(--glass-border); }
+        .leaflet-popup-content { font-family: 'Poppins', sans-serif; font-size: 0.95rem; line-height: 1.6; }
+        .leaflet-popup-content strong { color: var(--accent-blue); font-size: 1.05rem; font-weight: 600; }
+        .leaflet-popup-tip-container .leaflet-popup-tip { background: #fff; }
+        .leaflet-container a.leaflet-popup-close-button { color: var(--text-secondary); }
+        .leaflet-container a.leaflet-popup-close-button:hover { color: var(--text-primary); }
+    </style>
+</head>
+<body>
+
+    <nav id="left-nav">
+        <div class="logo-container">
+            <a href="index.html" title="Dashboard"><img src="logo.jpeg" alt="Ocean Berg Logo" class="logo-img" /></a>
+        </div>
+        <div class="nav-items">
+            <a href="index.html" class="nav-item active" title="Dashboard">
+                <svg viewBox="0 0 24 24"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z" /></svg>
+                <span>Dashboard</span>
+            </a>
+            <a href="reports.html" class="nav-item" title="Reports">
+                <svg viewBox="0 0 24 24"><path d="M14,17H17L19,13V7H13V13H16M6,17H9L11,13V7H5V13H8L6,17Z" /></svg>
+                <span>Reports</span>
+            </a>
+            <a href="#" class="nav-item" title="Statistics">
+                <svg viewBox="0 0 24 24"><path d="M16,11.78L20.24,4.45L21.97,5.45L16.74,14.5L10.23,10.75L5.46,19H22V21H2V3H4V17.54L9.5,8L16,11.78Z" /></svg>
+                <span>Statistics</span>
+            </a>
+        </div>
+    </nav>
+
+    <div id="content-wrapper">
+        <div id="main-content">
+            <div id="top-bar">
+                <h1>Dashboard</h1>
+                <div class="header-controls">
+                    <a href="#" class="icon-btn user-icon" title="User Profile">
+                        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12,12A5,5,0,1,0,7,7,5,5,0,0,0,12,12Zm0-8A3,3,0,1,1,9,7,3,3,0,0,1,12,4Z"/><path d="M12,14a9,9,0,0,0-9,9,1,1,0,0,0,2,0,7,7,0,0,1,14,0,1,1,0,0,0,2,0,9,9,0,0,0-9-9Z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <div id="dashboard-container">
+                <div id="map-container">
+                    <div id="map"></div>
+                </div>
+                <aside id="right-sidebar">
+                    <!-- Content will be generated by JavaScript -->
+                </aside>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+    <script>
+        // 1. DATA SOURCE
+        const oceanAlerts = [
+            { _id: '68d12345abcdef12345678', type: 'Cyclone', district: 'Puri', state: 'Odisha', color: 'red', message: 'Evacuation advised. Wind speeds >120 kph.', source: 'INCOIS', issueDate: '2025-09-17T01:00:00.000Z', latitude: 19.81, longitude: 85.83 },
+            { _id: '68d12345abcdef12345679', type: 'Storm Surge', district: 'Kendrapara', state: 'Odisha', color: 'red', message: 'DANGER: Surge of over 2m expected.', source: 'INCOIS', issueDate: '2025-09-17T02:00:00.000Z', latitude: 20.5, longitude: 86.6 },
+            { _id: '68c9388d314612a26a6a179c', type: 'Ocean Current', district: 'Nellore', state: 'Andhra Pradesh', color: 'yellow', message: 'Currents Watch: 0.5 - 0.7 m/sec forecasted.', source: 'INCOIS', issueDate: '2025-09-16T10:14:37.230Z', latitude: 17.83, longitude: 82.12 },
+            { _id: '68c9388d314612a26a6a179d', type: 'Ocean Current', district: 'Prakasam', state: 'Andhra Pradesh', color: 'yellow', message: 'Currents Watch: 0.5 - 0.7 m/sec forecasted.', source: 'INCOIS', issueDate: '2025-09-16T10:14:37.234Z', latitude: 15.61, longitude: 79.39 },
+            { _id: '68c93c19314612a26a6a17ac', type: 'High Wave', district: 'Kanniyakumari', state: 'Tamil Nadu', color: 'yellow', message: 'High Wave Watch: 1.9 - 2.1 meters.', source: 'INCOIS', issueDate: '2025-09-16T10:29:45.043Z', latitude: 8.30, longitude: 77.35 },
+            { _id: '68c93c19314612a26a6a17ad', type: 'High Wave', district: 'Thoothukkudi', state: 'Tamil Nadu', color: 'orange', message: 'High Wave Alert: 2.1 - 2.3 meters.', source: 'INCOIS', issueDate: '2025-09-16T10:29:45.051Z', latitude: 8.90, longitude: 77.99 },
+            { _id: '68c93870314612a26a6a1778', type: 'Tsunami', district: 'South 24 Parganas', state: 'West Bengal', color: 'green', message: 'Tide Station ITB09 - Status: Reporting.', source: 'INCOIS', issueDate: '2025-09-16T03:30:00.000Z', latitude: 17.5, longitude: 89.8 },
+            { _id: '68c93870314612a26a6a1779', type: 'Tsunami', district: 'Devbhumi Dwarka', state: 'Gujarat', color: 'green', message: 'Tide Station STB02 - Status: Reporting.', source: 'INCOIS', issueDate: '2025-09-16T00:30:00.000Z', latitude: 20.7641, longitude: 65.2839 },
+            { _id: 'sl01', type: 'High Wave', district: 'Galle', state: 'Sri Lanka', color: 'yellow', message: 'High Wave Warning: 2.5m expected.', source: 'INCOIS', issueDate: '2025-09-17T03:00:00.000Z', latitude: 5.9, longitude: 80.7 },
+            { _id: 'sl02', type: 'Tsunami', district: 'Trincomalee', state: 'Sri Lanka', color: 'green', message: 'Tide Station SLTB01 - Status: Reporting.', source: 'INCOIS', issueDate: '2025-09-16T04:00:00.000Z', latitude: 7.5, longitude: 82.0 }
+        ];
+
+        // --- ICONS ---
+        const curvedWarningSvg = (color) => `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M16 3 C14.6 3 14.2 4.3 13.8 5.4 L1.8 26.8 C1 28.4 2.4 30 4.2 30 H27.8 C29.6 30 31 28.4 30.2 26.8 L18.2 5.4 C17.8 4.3 17.4 3 16 3 Z" fill="${color}"/><text x="16" y="23" font-size="17" font-weight="bold" text-anchor="middle" fill="white">!</text></svg>`;
+        const radarSvg = (color) => `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="14" fill="none" stroke="${color}" stroke-width="0.75" opacity="0.4"/><circle cx="16" cy="16" r="9" fill="none" stroke="${color}" stroke-width="0.75" opacity="0.4"/><circle cx="16" cy="16" r="4" fill="none" stroke="${color}" stroke-width="0.75" opacity="0.4"/><path class="radar-sweep-line" d="M 16 16 L 16 2 A 14 14 0 0 1 25.928 6.072 Z" fill="${color}" opacity="0.5"/></svg>`;
+        const cardWarningSvg = `<svg viewBox="0 0 24 24"><path d="M1,21H23L12,2L1,21M13,18H11V16H13M13,14H11V10H13" /></svg>`;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const rightSidebar = document.getElementById('right-sidebar');
+            const map = L.map('map').setView([20.5937, 80], 5);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; OpenStreetMap &copy; CARTO',
+                maxZoom: 19
+            }).addTo(map);
+            map.setMaxBounds([[0, 60], [40, 100]]);
+            map.setMinZoom(5);
+            
+            const alertsLayer = L.layerGroup().addTo(map);
+            const clusteredAlertsLayer = L.markerClusterGroup().addTo(map);
+
+            function renderMapMarkers(reportsToRender) {
+                alertsLayer.clearLayers();
+                clusteredAlertsLayer.clearLayers();
+                reportsToRender.forEach(alert => {
+                    const alertColor = alert.color.toLowerCase();
+                    const colorVar = `var(--${alertColor === 'red' ? 'danger-red' : alertColor === 'orange' ? 'alert-orange' : alertColor === 'yellow' ? 'warning-yellow' : 'safe-green'})`;
+                    let customIcon;
+
+                    if (alert.type.toLowerCase() === 'tsunami') {
+                        customIcon = L.divIcon({ className: 'radar-marker', html: radarSvg(colorVar), iconSize: [34, 34], iconAnchor: [17, 17] });
+                    } else {
+                        customIcon = L.divIcon({ className: `warning-marker color-${alertColor}`, html: curvedWarningSvg(colorVar), iconSize: [36, 36], iconAnchor: [18, 36] });
+                    }
+                    
+                    const marker = L.marker([alert.latitude, alert.longitude], { icon: customIcon });
+                    marker.bindPopup(`<strong>${alert.type}</strong><br/>${alert.message}`);
+                    
+                    if (alertColor === 'green') clusteredAlertsLayer.addLayer(marker);
+                    else alertsLayer.addLayer(marker);
+                });
+            }
+            
+            function renderRightSidebar(alerts) {
+                let alertListHTML = '';
+                alerts.forEach(alert => {
+                    alertListHTML += `<div class="alert-list-item color-${alert.color.toLowerCase()}"><div class="alert-icon">${cardWarningSvg}</div><div class="alert-details"><h4>${alert.type}</h4><p>${alert.message}</p></div></div>`;
+                });
+                
+                rightSidebar.innerHTML = `
+                    <div class="info-card">
+                        <h2>Live Alerts</h2>
+                        <div class="alert-summary"><div class="alert-count">${alerts.length}</div><p>Active Incidents</p></div>
+                        <div class="alert-list">${alertListHTML}</div>
+                    </div>
+                    <div class="info-card">
+                        <h2>Support Contacts</h2>
+                        <div class="contact-list">
+                            <div class="contact-list-item"><div class="alert-icon" style="background-color: #3498DB;"><svg fill="white" viewBox="0 0 24 24"><path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M17,13H13V17H11V13H7V11H11V7H13V11H17V13Z" /></svg></div><div class="contact-details"><h4>Medical Emergency</h4><p>108</p></div></div>
+                            <div class="contact-list-item"><div class="alert-icon" style="background-color: #9B59B6;"><svg fill="white" viewBox="0 0 24 24"><path d="M17.9,17.39C17.64,16.59 16.89,16 16,16H15V13C15,12.45 14.55,12 14,12H8V10H10C10.55,10 11,9.55 11,9V7H13C13.55,7 14,6.55 14,6V4H10V6H8V4H6V6H5C4.45,6 4,6.55 4,7V9H2V10H4V13H3V14H4V16H2V17H4V20H14V17H16C16.89,17 17.64,16.41 17.9,15.61L19,20H21L17.9,17.39M16,15H14V14H16V15M16,13H14V12H16V13M5,9V7H7V9H5M5,10V13H7V10H5M8,9V7H10V9H8Z" /></svg></div><div class="contact-details"><h4>Disaster Response (NDRF)</h4><p>1078</p></div></div>
+                            <div class="contact-list-item"><div class="alert-icon" style="background-color: #E74C3C;"><svg fill="white" viewBox="0 0 24 24"><path d="M18,4H6A2,2 0 0,0 4,6V18A2,2 0 0,0 6,20H18A2,2 0 0,0 20,18V6A2,2 0 0,0 18,4M18,18H6V6H18V18M17,12H13V8H11V12H7V14H11V18H13V14H17V12Z" /></svg></div><div class="contact-details"><h4>Police Assistance</h4><p>100 / 112</p></div></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const trueAlerts = oceanAlerts.filter(item => item.type.toLowerCase() !== 'tsunami');
+            renderRightSidebar(trueAlerts);
+            renderMapMarkers(oceanAlerts);
+        });
+    </script>
+</body>
+</html>

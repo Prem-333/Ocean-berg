@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ocean Berg | Reports</title>
+    <link rel="icon" href="logo.jpeg" type="image/jpeg" />
+
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- COASTAL MORNING THEME --- */
+        :root {
+            --gradient-start: #F4F7FC;
+            --gradient-end: #FFFFFF;
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --text-primary: #0A2239;
+            --text-secondary: #5A6D7F;
+            --accent-blue: #007BFF;
+            --accent-hover: #0056b3;
+            --left-nav-bg: #0D2C4D;
+            --danger-red: #e74c3c;
+            --warning-yellow: #f1c40f;
+            --alert-orange: #e67e22;
+            --safe-green: #2ecc71;
+            --base-radius: 12px;
+            --base-shadow: 0 4px 15px rgba(10, 34, 57, 0.06);
+        }
+
+        /* --- LAYOUT STRUCTURE --- */
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--gradient-start);
+            color: var(--text-primary);
+            font-size: 15px;
+            display: flex;
+        }
+
+        /* --- LEFT NAVIGATION BAR --- */
+        #left-nav { width: 90px; background-color: var(--left-nav-bg); padding: 20px 0; display: flex; flex-direction: column; align-items: center; flex-shrink: 0; z-index: 100; }
+        .logo-container { margin-bottom: 40px; }
+        .logo-img { height: 55px; width: 55px; border-radius: 50%; object-fit: cover; filter: drop-shadow(0 4px 10px rgba(0, 90, 156, 0.3)); }
+        .nav-items { display: flex; flex-direction: column; gap: 15px; align-items: center; width: 100%; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 5px; text-decoration: none; color: #9CB3D9; padding: 10px; width: 100%; border-radius: var(--base-radius); transition: all 0.3s ease; }
+        .nav-item svg { width: 28px; height: 28px; fill: #9CB3D9; transition: all 0.3s ease; }
+        .nav-item span { font-size: 0.75rem; font-weight: 500; }
+        .nav-item:hover { color: #fff; background-color: rgba(255, 255, 255, 0.1); }
+        .nav-item:hover svg { fill: #fff; }
+        .nav-item.active { color: #fff; background-color: var(--accent-blue); }
+        .nav-item.active svg { fill: #fff; }
+
+        /* --- MAIN CONTENT WRAPPER --- */
+        #content-wrapper { flex-grow: 1; display: flex; flex-direction: column; position: relative; }
+        #top-bar { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; }
+        #top-bar h1 { margin: 0; font-size: 1.8rem; color: var(--text-primary); }
+        .header-controls { display: flex; align-items: center; gap: 20px; }
+        .icon-btn { background: none; border: none; cursor: pointer; padding: 0; }
+        .icon-btn svg { width: 28px; height: 28px; fill: var(--text-secondary); }
+        
+        /* --- REPORTS PAGE STYLES --- */
+        #reports-page {
+            display: grid;
+            flex-grow: 1;
+            padding: 0 30px 30px;
+            gap: 30px;
+            grid-template-columns: 280px 1fr 280px;
+            overflow: hidden;
+        }
+        
+        #reports-left-column, #reports-feed, #reports-right-column {
+            overflow-y: auto;
+            height: calc(100vh - 80px); 
+        }
+        
+        .side-card { background-color: #fff; padding: 20px; border-radius: var(--base-radius); box-shadow: var(--base-shadow); margin-bottom: 20px; }
+        .side-card h3 { margin: 0 0 15px 0; }
+        
+        .filter-buttons button { width: 100%; background: none; border: 1px solid var(--glass-border); padding: 10px; border-radius: 8px; text-align: left; font-family: 'Poppins', sans-serif; font-size: 0.9rem; font-weight: 500; cursor: pointer; margin-bottom: 8px; transition: all 0.2s ease; }
+        .filter-buttons button:hover { background-color: #f4f7fc; border-color: var(--accent-blue); }
+        .filter-buttons button.active { background-color: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
+
+        .trending-list-item, .tips-list-item { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .trending-list-item:last-child, .tips-list-item:last-child { margin-bottom: 0; }
+        .list-icon { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background-color: #e4f0ff; }
+        .list-icon svg { width: 16px; height: 16px; fill: var(--accent-blue); }
+        .list-item-info p { margin: 0; font-weight: 500; font-size: 0.9rem; }
+        
+        #reports-feed { padding: 0 15px; }
+        .report-flashcard { background: #fff; border-radius: var(--base-radius); box-shadow: var(--base-shadow); margin-bottom: 30px; overflow: hidden; }
+        .flashcard-header { display: flex; align-items: center; gap: 12px; padding: 12px 15px; }
+        .flashcard-header-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .flashcard-header-icon svg { width: 18px; height: 18px; fill: #fff; }
+        .flashcard-header-info h4 { margin: 0; font-size: 0.95rem; }
+        .flashcard-header-info p { margin: 0; font-size: 0.8rem; color: var(--text-secondary); }
+        .flashcard-media { width: 100%; aspect-ratio: 16 / 9; background-color: #e9ecef; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); }
+        .flashcard-media svg { width: 50px; height: 50px; fill: var(--text-secondary); opacity: 0.5; }
+        .flashcard-content { padding: 15px; }
+        .flashcard-content h3 { margin: 0 0 5px; font-size: 1.1rem; }
+        .flashcard-content p { margin: 0; line-height: 1.5; }
+
+        /* --- UPLOAD BUTTON & MODAL --- */
+        #upload-fab { position: absolute; bottom: 30px; right: 30px; width: 60px; height: 60px; background-color: var(--accent-blue); color: #fff; border: none; border-radius: 50%; box-shadow: var(--hover-shadow); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; z-index: 500; }
+        #upload-fab:hover { transform: scale(1.1); background-color: var(--accent-hover); }
+        #upload-fab svg { width: 28px; height: 28px; fill: #fff; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(10, 34, 57, 0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content { background-color: #fff; padding: 30px; border-radius: var(--base-radius); box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 500px; position: relative; }
+        .close-modal { position: absolute; top: 10px; right: 15px; background: none; border: none; font-size: 2rem; color: var(--text-secondary); cursor: pointer; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 8px; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border: 1px solid var(--glass-border); border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 0.95rem; background-color: #f9f9f9; }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        #drop-area { border: 2px dashed #dce4f2; border-radius: var(--base-radius); padding: 30px; text-align: center; cursor: pointer; transition: background-color 0.3s ease; }
+        #drop-area:hover { background-color: #f0f4fc; }
+        #drop-area p { margin: 0; color: var(--text-secondary); }
+        #file-input { display: none; }
+        #file-name { margin-top: 10px; font-style: italic; color: var(--text-primary); }
+        .submit-btn { width: 100%; padding: 15px; border: none; background-color: var(--accent-blue); color: #fff; font-size: 1rem; font-weight: 600; border-radius: 8px; cursor: pointer; transition: background-color 0.3s ease; margin-top: 10px; }
+        .submit-btn:hover { background-color: var(--accent-hover); }
+    </style>
+</head>
+<body>
+
+    <nav id="left-nav">
+        <div class="logo-container">
+            <a href="index.html" title="Dashboard"><img src="logo.jpeg" alt="Ocean Berg Logo" class="logo-img" /></a>
+        </div>
+        <div class="nav-items">
+            <a href="index.html" class="nav-item" title="Dashboard">
+                <svg viewBox="0 0 24 24"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z" /></svg>
+                <span>Dashboard</span>
+            </a>
+            <a href="reports.html" class="nav-item active" title="Reports">
+                <svg viewBox="0 0 24 24"><path d="M14,17H17L19,13V7H13V13H16M6,17H9L11,13V7H5V13H8L6,17Z" /></svg>
+                <span>Reports</span>
+            </a>
+            <a href="#" class="nav-item" title="Statistics">
+                <svg viewBox="0 0 24 24"><path d="M16,11.78L20.24,4.45L21.97,5.45L16.74,14.5L10.23,10.75L5.46,19H22V21H2V3H4V17.54L9.5,8L16,11.78Z" /></svg>
+                <span>Statistics</span>
+            </a>
+        </div>
+    </nav>
+
+    <div id="content-wrapper">
+        <div id="top-bar">
+            <h1>Reports</h1>
+            <div class="header-controls">
+                <a href="#" class="icon-btn user-icon" title="User Profile">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12,12A5,5,0,1,0,7,7,5,5,0,0,0,12,12Zm0-8A3,3,0,1,1,9,7,3,3,0,0,1,12,4Z"/><path d="M12,14a9,9,0,0,0-9,9,1,1,0,0,0,2,0,7,7,0,0,1,14,0,1,1,0,0,0,2,0,9,9,0,0,0-9-9Z"/></svg>
+                </a>
+            </div>
+        </div>
+        
+        <div id="reports-page">
+            <div id="reports-left-column">
+                <div class="side-card">
+                    <h3>Filter Reports</h3>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="All">All Types</button>
+                        <button class="filter-btn" data-filter="Cyclone">Cyclone</button>
+                        <button class="filter-btn" data-filter="Storm Surge">Storm Surge</button>
+                        <button class="filter-btn" data-filter="High Wave">High Wave</button>
+                        <button class="filter-btn" data-filter="Ocean Current">Ocean Current</button>
+                    </div>
+                </div>
+            </div>
+            <div id="reports-feed">
+                <!-- Report flashcards will be generated by JavaScript -->
+            </div>
+            <div id="reports-right-column">
+                <div class="side-card">
+                    <h3>Trending Locations</h3>
+                    <div class="trending-list">
+                        <div class="trending-list-item"><div class="list-icon"><svg viewBox="0 0 24 24"><path d="M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z" /></svg></div><p>Puri, Odisha</p></div>
+                        <div class="trending-list-item"><div class="list-icon"><svg viewBox="0 0 24 24"><path d="M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z" /></svg></div><p>Nellore, Andhra Pradesh</p></div>
+                    </div>
+                </div>
+                <div class="side-card">
+                    <h3>General Safety Tips</h3>
+                    <div class="tips-list">
+                        <div class="tips-list-item"><div class="list-icon"><svg viewBox="0 0 24 24"><path d="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z" /></svg></div><p>Stay informed via official channels.</p></div>
+                        <div class="tips-list-item"><div class="list-icon"><svg viewBox="0 0 24 24"><path d="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z" /></svg></div><p>Have an emergency kit ready.</p></div>
+                        <div class="tips-list-item"><div class="list-icon"><svg viewBox="0 0 24 24"><path d="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z" /></svg></div><p>Follow all evacuation orders immediately.</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <button id="upload-fab" title="Submit a Report"><svg viewBox="0 0 24 24"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z" /></svg></button>
+    </div>
+
+    <div id="upload-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button id="close-modal-btn" class="close-modal">&times;</button>
+            <h2>Submit a New Report</h2>
+            <form id="report-form" onsubmit="return false;">
+                <div class="form-group"><label for="event-type">Event Type</label><select id="event-type" name="event-type"><option>Cyclone</option> <option>Storm Surge</option> <option>High Wave</option> <option>Ocean Current</option> <option>Other</option></select></div>
+                <div class="form-group"><label for="location">Location</label><input type="text" id="location" name="location" placeholder="e.g., Puri, Odisha"></div>
+                <div class="form-group"><label for="description">Description</label><textarea id="description" name="description" placeholder="Provide a brief description of the event..."></textarea></div>
+                <div class="form-group"><label>Upload Media (All Video/Audio Formats)</label><div id="drop-area"><input type="file" id="file-input" accept="video/*,audio/*" multiple><p>Drag & drop files here, or click to select</p><p id="file-name"></p></div></div>
+                <button type="submit" class="submit-btn">Submit Report</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 1. DATA SOURCE
+        const oceanAlerts = [
+            { _id: '68d12345abcdef12345678', type: 'Cyclone', district: 'Puri', state: 'Odisha', color: 'red', message: 'Evacuation advised. Wind speeds >120 kph.', source: 'INCOIS', issueDate: '2025-09-17T01:00:00.000Z' },
+            { _id: '68d12345abcdef12345679', type: 'Storm Surge', district: 'Kendrapara', state: 'Odisha', color: 'red', message: 'DANGER: Surge of over 2m expected.', source: 'INCOIS', issueDate: '2025-09-17T02:00:00.000Z' },
+            { _id: '68c93c19314612a26a6a17ad', type: 'High Wave', district: 'Thoothukkudi', state: 'Tamil Nadu', color: 'orange', message: 'High Wave Alert: 2.1 - 2.3 meters.', source: 'INCOIS', issueDate: '2025-09-16T10:29:45.051Z' },
+            { _id: 'sl01', type: 'High Wave', district: 'Galle', state: 'Sri Lanka', color: 'yellow', message: 'High Wave Warning: 2.5m expected.', source: 'INCOIS', issueDate: '2025-09-17T03:00:00.000Z' },
+            { _id: '68c9388d314612a26a6a179c', type: 'Ocean Current', district: 'Nellore', state: 'Andhra Pradesh', color: 'yellow', message: 'Currents Watch: 0.5 - 0.7 m/sec forecasted.', source: 'INCOIS', issueDate: '2025-09-16T10:14:37.230Z' },
+        ];
+
+        // --- ICONS ---
+        const cardWarningSvg = `<svg fill="white" viewBox="0 0 24 24"><path d="M1,21H23L12,2L1,21M13,18H11V16H13M13,14H11V10H13" /></svg>`;
+        
+        // RENDER FUNCTION FOR REPORTS FEED
+        function renderReportsPage(reportsToDisplay) {
+            const reportsFeed = document.getElementById('reports-feed');
+            reportsFeed.innerHTML = ''; 
+            reportsToDisplay.forEach(report => {
+                const reportCard = document.createElement('div');
+                reportCard.className = 'report-flashcard';
+                // [FIX] Removed the "LIVE" tag logic
+                reportCard.innerHTML = `
+                    <div class="flashcard-header">
+                        <div class="flashcard-header-icon" style="background-color: var(--${report.color === 'red' ? 'danger-red' : report.color === 'orange' ? 'alert-orange' : 'warning-yellow'});">${cardWarningSvg}</div>
+                        <div class="flashcard-header-info"><h4>${report.district}, ${report.state}</h4><p>Official Report from ${report.source}</p></div>
+                    </div>
+                    <div class="flashcard-media"><svg viewBox="0 0 24 24"><path d="M21.58,16.09L19.66,17.23L19.11,16.1L21,15.27C21.21,15.17 21.28,14.91 21.18,14.7L20.5,13.5C20.4,13.29 20.14,13.22 19.93,13.32L18,14.16L18.55,15.28L20.47,14.14L21.58,16.09M17.88,10.39L17.33,9.27L15.41,10.41L14.3,8.46L16.22,7.32C16.43,7.22 16.5,6.96 16.4,6.75L15.72,5.55C15.62,5.34 15.36,5.27 15.15,5.37L13.23,6.21L12.68,5.09L14.6,3.95C14.81,3.85 14.88,3.59 14.78,3.38L14.1,2.18C14,1.97 13.74,1.9 13.53,2L3,7.42V22H19V10.5L17.88,10.39Z" /></svg></div>
+                    <div class="flashcard-content"><h3>${report.type}</h3><p>${report.message}</p></div>`;
+                reportsFeed.appendChild(reportCard);
+            });
+        }
+        
+        // INITIALIZE THE WEBSITE
+        document.addEventListener('DOMContentLoaded', () => {
+            const uploadFab = document.getElementById('upload-fab');
+            const uploadModal = document.getElementById('upload-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            
+            // Initial render
+            renderReportsPage(oceanAlerts);
+
+            // Filter logic
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    
+                    const filter = button.dataset.filter;
+                    const filteredReports = filter === 'All'
+                        ? oceanAlerts
+                        : oceanAlerts.filter(report => report.type === filter);
+                    
+                    renderReportsPage(filteredReports);
+                });
+            });
+
+            // Modal & Form Logic
+            uploadFab.addEventListener('click', () => uploadModal.classList.add('active'));
+            closeModalBtn.addEventListener('click', () => uploadModal.classList.remove('active'));
+            uploadModal.addEventListener('click', e => { if (e.target === uploadModal) uploadModal.classList.remove('active'); });
+            
+            const dropArea = document.getElementById('drop-area');
+            const fileInput = document.getElementById('file-input');
+            const fileNameDisplay = document.getElementById('file-name');
+            const reportForm = document.getElementById('report-form');
+
+            dropArea.addEventListener('click', () => fileInput.click());
+            const handleFiles = files => { if(files.length > 0) fileNameDisplay.textContent = `${files.length} file(s) selected`; };
+            fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eName => dropArea.addEventListener(eventName, e => { e.preventDefault(); e.stopPropagation(); }));
+            ['dragenter', 'dragover'].forEach(eName => dropArea.addEventListener(eventName, () => dropArea.style.backgroundColor = '#f0f4fc'));
+            ['dragleave', 'drop'].forEach(eName => dropArea.addEventListener(eventName, () => dropArea.style.backgroundColor = ''));
+            dropArea.addEventListener('drop', e => { fileInput.files = e.dataTransfer.files; handleFiles(e.dataTransfer.files); });
+            reportForm.addEventListener('submit', e => {
+                e.preventDefault();
+                alert('Report submitted successfully! (This is a demo)');
+                reportForm.reset();
+                fileNameDisplay.textContent = '';
+                uploadModal.classList.remove('active');
+            });
+        });
+    </script>
+</body>
+</html>
